@@ -293,9 +293,9 @@ data class IslandSettings(
     /** Какую версию остров уже видел: после обновления он один раз показывает «Обновлено» */
     val islandVersion: String = "",
 
-    // Liquid Glass: полупрозрачное стекло с бликами вместо чёрной заливки. По умолчанию выключено
-    val liquidGlass: Boolean = false,
-    val glassOpacity: Int = 68,
+    // Liquid Glass: polished translucent material is the default visual style; users can still disable it.
+    val liquidGlass: Boolean = true,
+    val glassOpacity: Int = 72,
     val glassBlurStrength: Int = 50,
     val backdropBlur: Boolean = false,
 
@@ -449,7 +449,8 @@ data class IslandSettings(
     val expandedOutlineBottomWidth: Float = -1f,
     val expandedOutlineLeftWidth: Float = -1f,
 
-    val bottomGradient: Int = 0,
+    /** Subtle lower falloff adds depth to the default glass without obscuring content. */
+    val bottomGradient: Int = 8,
     val messageIconMode: MessageIconMode = MessageIconMode.DEFAULT,
     /** Kept for settings saved before the three-position choice was added. */
     val messageIconRight: Boolean = false,
