@@ -1,11 +1,24 @@
 name: Сборка APK
 
 on:
+  # Build an APK automatically for every branch push, including feature branches.
   push:
-    branches: ["**"]
-    tags: ["v*"]
+    branches:
+      - "**"
+    tags:
+      - "v*"
+  # Validate pull requests before they are merged.
   pull_request:
+    branches:
+      - "**"
+  # Allow manual runs from the Actions tab and reuse from other workflows.
   workflow_dispatch:
+  workflow_call:
+
+# Keep the newest build for a branch; avoid wasting runners on stale queued commits.
+concurrency:
+  group: android-apk-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 # Сборка только читает репозиторий: Gradle и его зависимости не получают права на запись.
 # Писать (выпускать релиз) может только отдельная задача ниже, и только на основной ветке или теге.
