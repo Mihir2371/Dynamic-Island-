@@ -918,6 +918,25 @@ private fun IdleExpanded(s: IslandSettings, battery: BatteryInfo) {
     val weatherInMenu = !extras.briefEnabled && extras.weatherEnabled && extras.weatherCity.isNotBlank() && !locked
     val scroll = rememberScrollState()
     Column(Modifier.verticalScroll(scroll, enabled = scroll.maxValue > 0).testTag("expanded-idle-menu")) {
+        // While expanded, charging gets the dedicated iOS-style capsule; compact charging stays unchanged.
+        if (battery.charging) {
+            Row(
+                Modifier.fillMaxWidth().height(58.dp).clip(CircleShape)
+                    .background(Color.Black).padding(horizontal = 22.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(tr("Зарядка", "Charging"), color = Color.White, fontSize = 18.sp,
+                    fontWeight = FontWeight.Medium.island, maxLines = 1)
+                Spacer(Modifier.weight(1f))
+                if (battery.level in 0..100) {
+                    Text("${battery.level}%", color = Tints.Green, fontSize = 20.sp, style = Digits,
+                        maxLines = 1, softWrap = false)
+                    Spacer(Modifier.width(10.dp))
+                    BatteryGlyph(battery.level, Tints.Green, Modifier.size(42.dp, 22.dp))
+                }
+            }
+            return@Column
+        }
         if (extras.briefEnabled) {
             BriefPanel(s, extras, battery, now, time, date, alarm)
         } else Row(verticalAlignment = Alignment.CenterVertically) {
