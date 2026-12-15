@@ -177,7 +177,7 @@ private fun ExpandedContentBody(act: Act, s: IslandSettings, lyrics: Lyrics?, ba
                 is Act.CallA -> CallExpanded(act.c)
                 is Act.AlarmA -> AlarmExpanded(act.a, s)
                 is Act.InboxA -> InboxExpanded(act.items)
-                // Зарядка раскрывается как пустой остров: часы, заряд и кнопки — зарядка не закрывает их собой
+                is Act.ChargingA -> ChargingExpanded(act.b)
                 else -> IdleExpanded(s, battery)
             }
         }
@@ -708,7 +708,9 @@ private fun ChronoExpanded(c: ChronoInfo, s: IslandSettings) {
                 if (kind == RecordingKind.VOICE) {
                     RecordingWave(Modifier.weight(1f).height(22.dp).semantics { contentDescription = kind.title }, !s.reduceEffects && c.pausedMs == null)
                 } else {
-                    Icon(kind.icon, kind.title, tint = Tints.Red, modifier = Modifier.size(28.dp))
+                    Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(13.dp).clip(CircleShape).background(Tints.Red))
+                    }
                     Spacer(Modifier.weight(1f))
                 }
                 Spacer(Modifier.width(12.dp))
@@ -895,6 +897,26 @@ private fun LiveExpanded(l: LiveInfo) {
     }
 }
 
+/** Dedicated full-expanded charging presentation. */
+@Composable
+private fun ChargingExpanded(battery: BatteryInfo) {
+    Row(
+        Modifier.fillMaxWidth().height(58.dp).clip(CircleShape)
+            .background(Color.Black).padding(horizontal = 22.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(tr("Зарядка", "Charging"), color = Color.White, fontSize = 18.sp,
+            fontWeight = FontWeight.Medium.island, maxLines = 1)
+        Spacer(Modifier.weight(1f))
+        if (battery.level in 0..100) {
+            Text("${battery.level}%", color = Tints.Green, fontSize = 20.sp, style = Digits,
+                maxLines = 1, softWrap = false)
+            Spacer(Modifier.width(10.dp))
+            BatteryGlyph(battery.level, Tints.Green, Modifier.size(42.dp, 22.dp))
+        }
+    }
+}
+
 /**
  * Раскрытый пустой остров: часы, заряд и кнопки, которые выбрали в «Поведении» (по умолчанию таймер,
  * секундомер и фонарик). Кнопок нет — только часы и заряд, остров компактный.
@@ -918,25 +940,6 @@ private fun IdleExpanded(s: IslandSettings, battery: BatteryInfo) {
     val weatherInMenu = !extras.briefEnabled && extras.weatherEnabled && extras.weatherCity.isNotBlank() && !locked
     val scroll = rememberScrollState()
     Column(Modifier.verticalScroll(scroll, enabled = scroll.maxValue > 0).testTag("expanded-idle-menu")) {
-        // While expanded, charging gets the dedicated iOS-style capsule; compact charging stays unchanged.
-        if (battery.charging) {
-            Row(
-                Modifier.fillMaxWidth().height(58.dp).clip(CircleShape)
-                    .background(Color.Black).padding(horizontal = 22.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(tr("Зарядка", "Charging"), color = Color.White, fontSize = 18.sp,
-                    fontWeight = FontWeight.Medium.island, maxLines = 1)
-                Spacer(Modifier.weight(1f))
-                if (battery.level in 0..100) {
-                    Text("${battery.level}%", color = Tints.Green, fontSize = 20.sp, style = Digits,
-                        maxLines = 1, softWrap = false)
-                    Spacer(Modifier.width(10.dp))
-                    BatteryGlyph(battery.level, Tints.Green, Modifier.size(42.dp, 22.dp))
-                }
-            }
-            return@Column
-        }
         if (extras.briefEnabled) {
             BriefPanel(s, extras, battery, now, time, date, alarm)
         } else Row(verticalAlignment = Alignment.CenterVertically) {

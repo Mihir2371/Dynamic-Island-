@@ -284,6 +284,9 @@ private fun CompactContentBody(act: Act, s: IslandSettings, wideWidth: Dp, below
                         act.c.pausedMs != null -> Icon(Ios.pause, tr("Пауза", "Paused"), tint = tint, modifier = Modifier.size(icon))
                         act.c.recordingKind == RecordingKind.VOICE -> Equalizer(tint, act.c.pausedMs == null, s.liveEqualizer,
                             Modifier.size(h * 0.62f, h * 0.42f).semantics { contentDescription = RecordingKind.VOICE.title }, bars = 5)
+                        recording && act.c.recordingKind == RecordingKind.SCREEN -> Box(Modifier.size(icon), contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(icon * 0.55f).clip(CircleShape).background(Tints.Red))
+                        }
                         recording -> Icon(act.c.recordingKind!!.icon, act.c.recordingKind.title, tint = tint, modifier = Modifier.size(icon))
                         else -> AppIcon(act.c.icon, h * 0.56f, Ios.timer, tint)
                     }
